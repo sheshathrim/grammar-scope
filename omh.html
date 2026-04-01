@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GrammarScope - Smart Grammar Analyzer</title>
+
+<style>
+body{
+font-family:Arial;
+padding:20px;
+background:#f5f5f5;
+}
+
+.container{
+background:#fff;
+padding:25px;
+border-radius:15px;
+max-width:700px;
+margin:auto;
+text-align:center;
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+input{
+width:80%;
+padding:12px;
+border-radius:10px;
+border:1px solid #ccc;
+margin-top:20px;
+}
+
+button{
+padding:12px 25px;
+margin:15px;
+border:none;
+border-radius:10px;
+background:#2196f3;
+color:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+.analysis{
+margin-top:20px;
+padding:15px;
+background:#fce4ec;
+border-radius:10px;
+text-align:left;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📚 GrammarScope</h2>
+<p>Enter your sentence and analyze grammar</p>
+
+<input type="text" id="userInput" placeholder="Enter your sentence here...">
+
+<br>
+
+<button onclick="analyze()">Analyze</button>
+<button onclick="clearBox()">Clear</button>
+
+<div id="result" class="analysis"></div>
+
+</div>
+
+<script>
+
+function analyze(){
+
+let sentence = document.getElementById("userInput").value.trim();
+
+if(sentence.length === 0){
+document.getElementById("result").innerHTML="⚠ Please enter a sentence";
+return;
+}
+
+// split words
+let words = sentence.toLowerCase().match(/\b\w+\b/g);
+
+// noun detection
+let singular = [];
+let plural = [];
+
+let ignoreWords = ["i","am","is","are","was","were","be","been","being","a","an","the"];
+
+words.forEach(w=>{
+    if(w.endsWith("s")){
+        plural.push(w);
+    }else if(!ignoreWords.includes(w)){
+        singular.push(w);
+    }
+});
+
+// pronoun detection
+let subjectPronouns = ["i","we","you","he","she","it","they"];
+let objectPronouns = ["me","us","him","her","them"];
+
+let subjects = words.filter(w => subjectPronouns.includes(w));
+let objects = words.filter(w => objectPronouns.includes(w));
+
+// person detection
+let first = ["i","we","me","us","my","our"];
+let second = ["you","your"];
+let third = ["he","she","it","they","him","her","them","their"];
+
+let firstP = words.filter(w=>first.includes(w));
+let secondP = words.filter(w=>second.includes(w));
+let thirdP = words.filter(w=>third.includes(w));
+
+// output
+document.getElementById("result").innerHTML =
+"<b>Analysis:</b><br><br>" +
+
+"<b>Singular Nouns:</b> " + (singular.length ? singular.join(", ") : "None") + "<br>" +
+"<b>Plural Nouns:</b> " + (plural.length ? plural.join(", ") : "None") + "<br><br>" +
+
+"<b>Subject Pronouns:</b> " + (subjects.length ? subjects.join(", ") : "None") + "<br>" +
+"<b>Object Pronouns:</b> " + (objects.length ? objects.join(", ") : "None") + "<br><br>" +
+
+"<b>1st Person:</b> " + (firstP.length ? firstP.join(", ") : "None") + "<br>" +
+"<b>2nd Person:</b> " + (secondP.length ? secondP.join(", ") : "None") + "<br>" +
+"<b>3rd Person:</b> " + (thirdP.length ? thirdP.join(", ") : "None");
+
+}
+
+// clear button
+function clearBox(){
+document.getElementById("userInput").value="";
+document.getElementById("result").innerHTML="";
+}
+
+</script>
+
+</body>
+</html>
